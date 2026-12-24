@@ -22,6 +22,13 @@ The menus have 105 languages. This is a part of the list:
 
 <img src="docs/popup.png" alt="A French sentence is selected in a note, and a popup shows the English translation" width="500">
 
+1. Open a note.
+2. Select a word or a sentence. On a computer, drag the mouse across it. On a phone, press and hold a word, then move the handles.
+3. Wait a moment. A popup shows the selected text and, below it, the translation.
+4. To close the popup, press **Escape** or click outside it.
+
+If the automatic popup is off, select the text, open the command palette and run **Translate selection**.
+
 ```mermaid
 sequenceDiagram
     actor You
