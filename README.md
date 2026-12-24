@@ -13,12 +13,12 @@ French Peek is an Obsidian plugin. Select a French word or sentence in a note, a
 ```mermaid
 sequenceDiagram
     actor You
-    participant Note as Obsidian note
+    participant Editor as Obsidian note
     participant Plugin as French Peek
     participant Cache
     participant API as MyMemory API
-    You->>Note: Select text
-    Note->>Plugin: selectionchange event
+    You->>Editor: Select text
+    Editor->>Plugin: selectionchange event
     Plugin->>Plugin: Wait 600 ms, then check the text
     Plugin->>Cache: Look up the text
     alt The text is in the cache
