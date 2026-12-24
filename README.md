@@ -36,35 +36,53 @@ sequenceDiagram
 ```mermaid
 flowchart LR
     subgraph Obsidian
-        E[Selection and command events] --> R[readSelection]
-        R --> T[translate]
-        T --> P[Popup]
-        S[Settings tab] --> D[(data.json)]
-        D --> T
+        E[main.js events] --> R[selection.js]
+        R --> E
+        E --> T[translator.js]
+        E --> P[popup.js]
+        S[settings.js] --> D[(data.json)]
+        D --> E
         T <--> C[(Cache in memory)]
     end
     T <-->|HTTPS| M[MyMemory API]
 ```
 
-| Part | Job |
+| File | Job |
 |---|---|
-| `readSelection` | Accepts only text that you select inside a note. |
-| `translate` | Uses the cache first, then calls MyMemory with `requestUrl`. |
-| `showPopup` / `closePopup` | Draws and removes the popup. |
-| `FrenchPeekSettingTab` | Saves the languages and the automatic popup option. |
+| `src/main.js` | Starts the plugin and connects events to the other files. |
+| `src/selection.js` | Accepts only text that you select inside a note. |
+| `src/translator.js` | Uses the cache first, then calls MyMemory with `requestUrl`. |
+| `src/popup.js` | Draws, places and removes the popup. |
+| `src/settings.js` | Shows and saves the settings. |
+| `src/constants.js` | Default settings, languages and limits. |
 
 ## Folder structure
 
 ```
 french-peek/
-├── .gitignore     Files that Git does not track
-├── main.js        Plugin code (plain JavaScript, no build step)
-├── manifest.json  Plugin name, version and minimum Obsidian version
-├── styles.css     Popup style, with the colors of your theme
-├── versions.json  Obsidian version for each plugin version
-├── README.md      This file
-└── LICENSE        MIT license
+├── src/               Source code. Edit these files.
+│   ├── main.js
+│   ├── selection.js
+│   ├── translator.js
+│   ├── popup.js
+│   ├── settings.js
+│   └── constants.js
+├── main.js            Build output that Obsidian runs. Do not edit it.
+├── manifest.json      Plugin name, version and minimum Obsidian version
+├── styles.css         Popup style, with the colors of your theme
+├── versions.json      Obsidian version for each plugin version
+├── package.json       Build scripts
+├── .gitignore         Files that Git does not track
+├── README.md          This file
+└── LICENSE            MIT license
 ```
+
+## Development
+1. Install Node.js.
+2. Run `npm install`.
+3. Change the files in `src/`.
+4. Run `npm run build` to make `main.js`.
+5. Copy `main.js`, `manifest.json` and `styles.css` to your vault, then restart Obsidian.
 
 ## Manual installation
 1. Download `main.js`, `manifest.json` and `styles.css` from this repository.

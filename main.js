@@ -1,150 +1,225 @@
 "use strict";
+var __getOwnPropNames = Object.getOwnPropertyNames;
+var __commonJS = (cb, mod) => function __require() {
+  return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
+};
 
-const { Plugin, PluginSettingTab, Setting, Notice, requestUrl } = require("obsidian");
+// src/constants.js
+var require_constants = __commonJS({
+  "src/constants.js"(exports2, module2) {
+    "use strict";
+    var DEFAULT_SETTINGS2 = { source: "fr", target: "en", autoPopup: true };
+    var LANGUAGES = { fr: "French", en: "English", es: "Spanish", de: "German", it: "Italian", ur: "Urdu" };
+    var MAX_BYTES2 = 500;
+    var SELECTION_DELAY_MS2 = 600;
+    module2.exports = { DEFAULT_SETTINGS: DEFAULT_SETTINGS2, LANGUAGES, MAX_BYTES: MAX_BYTES2, SELECTION_DELAY_MS: SELECTION_DELAY_MS2 };
+  }
+});
 
-const DEFAULT_SETTINGS = { source: "fr", target: "en", autoPopup: true };
-const LANGUAGES = { fr: "French", en: "English", es: "Spanish", de: "German", it: "Italian", ur: "Urdu" };
-const MAX_BYTES = 500; // limit of the MyMemory API
-const DELAY_MS = 600;
+// src/selection.js
+var require_selection = __commonJS({
+  "src/selection.js"(exports2, module2) {
+    "use strict";
+    var NOTE_VIEWS = ".markdown-source-view, .markdown-reading-view";
+    function readSelection2() {
+      const selection = window.getSelection();
+      if (!selection || selection.isCollapsed || selection.rangeCount === 0) return null;
+      const node = selection.anchorNode;
+      const element = node && (node.nodeType === 1 ? node : node.parentElement);
+      if (!element || !element.closest(NOTE_VIEWS)) return null;
+      const text = selection.toString().replace(/\s+/g, " ").trim();
+      if (!/\p{L}/u.test(text)) return null;
+      return { text, rect: selection.getRangeAt(0).getBoundingClientRect() };
+    }
+    module2.exports = { readSelection: readSelection2 };
+  }
+});
 
-class FrenchPeekPlugin extends Plugin {
+// src/translator.js
+var require_translator = __commonJS({
+  "src/translator.js"(exports2, module2) {
+    "use strict";
+    var { requestUrl } = require("obsidian");
+    var API_URL = "https://api.mymemory.translated.net/get";
+    var Translator2 = class {
+      constructor() {
+        this.cache = /* @__PURE__ */ new Map();
+      }
+      /**
+       * @param {string} text Text to translate.
+       * @param {string} source Language code of the text, for example "fr".
+       * @param {string} target Language code of the result, for example "en".
+       * @returns {Promise<string>}
+       * @throws If the request fails or the service gives no translation.
+       */
+      async translate(text, source, target) {
+        const pair = `${source}|${target}`;
+        const key = `${pair}|${text}`;
+        if (this.cache.has(key)) return this.cache.get(key);
+        const url = `${API_URL}?q=${encodeURIComponent(text)}&langpair=${encodeURIComponent(pair)}`;
+        const data = (await requestUrl({ url })).json;
+        const translated = data?.responseData?.translatedText;
+        if (Number(data?.responseStatus) !== 200 || !translated) {
+          throw new Error(data?.responseDetails || "No translation");
+        }
+        const result = decodeEntities(translated);
+        this.cache.set(key, result);
+        return result;
+      }
+    };
+    function decodeEntities(text) {
+      return new DOMParser().parseFromString(text, "text/html").documentElement.textContent;
+    }
+    module2.exports = { Translator: Translator2 };
+  }
+});
+
+// src/popup.js
+var require_popup = __commonJS({
+  "src/popup.js"(exports2, module2) {
+    "use strict";
+    var EDGE = 8;
+    var MAX_WIDTH = 300;
+    var ROOM_BELOW = 120;
+    var Popup2 = class {
+      constructor() {
+        this.element = null;
+        this.text = "";
+      }
+      get isOpen() {
+        return this.element !== null;
+      }
+      contains(node) {
+        return this.isOpen && this.element.contains(node);
+      }
+      /**
+       * @param {{text: string, rect: DOMRect}} selection
+       * @param {string} message Text for the result line.
+       */
+      open({ text, rect }, message) {
+        this.close();
+        const element = document.body.createDiv({ cls: "french-peek-popup" });
+        element.createDiv({ cls: "french-peek-word", text });
+        element.createDiv({ cls: "french-peek-result", text: message });
+        element.setCssStyles(positionFor(rect));
+        this.element = element;
+        this.text = text;
+      }
+      setResult(message) {
+        if (this.isOpen) this.element.querySelector(".french-peek-result").textContent = message;
+      }
+      close() {
+        this.element?.remove();
+        this.element = null;
+        this.text = "";
+      }
+    };
+    function positionFor(rect) {
+      const left = Math.max(EDGE, Math.min(rect.left, window.innerWidth - MAX_WIDTH));
+      const below = rect.bottom + EDGE;
+      const top = below > window.innerHeight - ROOM_BELOW ? Math.max(EDGE, rect.top - ROOM_BELOW) : below;
+      return { left: `${left}px`, top: `${top}px` };
+    }
+    module2.exports = { Popup: Popup2 };
+  }
+});
+
+// src/settings.js
+var require_settings = __commonJS({
+  "src/settings.js"(exports2, module2) {
+    "use strict";
+    var { PluginSettingTab, Setting } = require("obsidian");
+    var { LANGUAGES } = require_constants();
+    var SettingsTab2 = class extends PluginSettingTab {
+      constructor(app, plugin) {
+        super(app, plugin);
+        this.plugin = plugin;
+      }
+      display() {
+        this.containerEl.empty();
+        this.addLanguage("source", "Translate from");
+        this.addLanguage("target", "Translate to");
+        new Setting(this.containerEl).setName("Show popup on selection").setDesc("If this is off, use the command to translate. Selected text goes to the MyMemory service.").addToggle((toggle) => toggle.setValue(this.plugin.settings.autoPopup).onChange((value) => this.save("autoPopup", value)));
+      }
+      addLanguage(field, label) {
+        new Setting(this.containerEl).setName(label).addDropdown((dropdown) => dropdown.addOptions(LANGUAGES).setValue(this.plugin.settings[field]).onChange((value) => this.save(field, value)));
+      }
+      async save(field, value) {
+        this.plugin.settings[field] = value;
+        await this.plugin.saveData(this.plugin.settings);
+      }
+    };
+    module2.exports = { SettingsTab: SettingsTab2 };
+  }
+});
+
+// src/main.js
+var { Plugin, Notice } = require("obsidian");
+var { DEFAULT_SETTINGS, MAX_BYTES, SELECTION_DELAY_MS } = require_constants();
+var { readSelection } = require_selection();
+var { Translator } = require_translator();
+var { Popup } = require_popup();
+var { SettingsTab } = require_settings();
+var FrenchPeekPlugin = class extends Plugin {
   async onload() {
-    this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData());
-    this.cache = new Map();
-    this.popup = null;
-    this.shownText = "";
+    this.settings = { ...DEFAULT_SETTINGS, ...await this.loadData() };
+    this.translator = new Translator();
+    this.popup = new Popup();
     this.timer = null;
-    this.request = 0;
-
-    this.registerDomEvent(document, "selectionchange", () => {
-      window.clearTimeout(this.timer);
-      if (!this.settings.autoPopup) return;
-      this.timer = window.setTimeout(() => this.translateSelection(false), DELAY_MS);
-    });
-    this.registerDomEvent(document, "keydown", (event) => {
-      if (event.key === "Escape") this.closePopup();
-    });
-    this.registerDomEvent(document, "pointerdown", (event) => {
-      if (this.popup && !this.popup.contains(event.target)) this.closePopup();
-    });
-    this.registerEvent(this.app.workspace.on("active-leaf-change", () => this.closePopup()));
-
+    this.latestRequest = 0;
+    this.registerTriggers();
+    this.registerClosers();
     this.addCommand({
       id: "translate-selection",
       name: "Translate selection",
-      callback: () => this.translateSelection(true),
+      callback: () => this.translateSelection({ fromCommand: true })
     });
-    this.addSettingTab(new FrenchPeekSettingTab(this.app, this));
+    this.addSettingTab(new SettingsTab(this.app, this));
   }
-
   onunload() {
     window.clearTimeout(this.timer);
-    this.closePopup();
+    this.popup.close();
   }
-
-  // Return the selected text and its position, only for text inside a note.
-  readSelection() {
-    const selection = window.getSelection();
-    if (!selection || selection.isCollapsed || selection.rangeCount === 0) return null;
-    const node = selection.anchorNode;
-    const element = node && (node.nodeType === 1 ? node : node.parentElement);
-    if (!element || !element.closest(".markdown-source-view, .markdown-reading-view")) return null;
-    const text = selection.toString().replace(/\s+/g, " ").trim();
-    if (!/\p{L}/u.test(text)) return null;
-    return { text, rect: selection.getRangeAt(0).getBoundingClientRect() };
+  /** selectionchange works with a mouse and with touch, so one event covers desktop and mobile. */
+  registerTriggers() {
+    this.registerDomEvent(document, "selectionchange", () => {
+      window.clearTimeout(this.timer);
+      if (!this.settings.autoPopup) return;
+      this.timer = window.setTimeout(() => this.translateSelection(), SELECTION_DELAY_MS);
+    });
   }
-
-  async translateSelection(fromCommand) {
-    const found = this.readSelection();
-    if (!found) {
+  /** Close the popup on Escape, on a click outside it, or when you open another note. */
+  registerClosers() {
+    this.registerDomEvent(document, "keydown", (event) => {
+      if (event.key === "Escape") this.popup.close();
+    });
+    this.registerDomEvent(document, "pointerdown", (event) => {
+      if (!this.popup.contains(event.target)) this.popup.close();
+    });
+    this.registerEvent(this.app.workspace.on("active-leaf-change", () => this.popup.close()));
+  }
+  /** @param {{fromCommand?: boolean}} options The command explains why nothing happens. */
+  async translateSelection({ fromCommand = false } = {}) {
+    const selection = readSelection();
+    if (!selection) {
       if (fromCommand) new Notice("Select some text in a note first.");
       return;
     }
-    if (new TextEncoder().encode(found.text).length > MAX_BYTES) {
+    if (new TextEncoder().encode(selection.text).length > MAX_BYTES) {
       new Notice("Select a shorter piece of text.");
       return;
     }
-    if (!fromCommand && this.popup && found.text === this.shownText) return;
-
-    this.showPopup(found, "Translating...");
-    const request = ++this.request;
-    let result;
+    if (!fromCommand && this.popup.isOpen && selection.text === this.popup.text) return;
+    this.popup.open(selection, "Translating...");
+    const request = ++this.latestRequest;
+    let message;
     try {
-      result = await this.translate(found.text);
+      message = await this.translator.translate(selection.text, this.settings.source, this.settings.target);
     } catch (error) {
       console.error("French Peek:", error);
-      result = "Could not translate. Check your connection or try again later.";
+      message = "Could not translate. Check your connection or try again later.";
     }
-    if (request === this.request && this.popup) {
-      this.popup.querySelector(".french-peek-result").textContent = result;
-    }
+    if (request === this.latestRequest) this.popup.setResult(message);
   }
-
-  async translate(text) {
-    const pair = this.settings.source + "|" + this.settings.target;
-    const key = pair + "|" + text;
-    if (this.cache.has(key)) return this.cache.get(key);
-
-    const url = "https://api.mymemory.translated.net/get?q=" +
-      encodeURIComponent(text) + "&langpair=" + encodeURIComponent(pair);
-    const data = (await requestUrl({ url })).json;
-    const translated = data && data.responseData && data.responseData.translatedText;
-    if (Number(data.responseStatus) !== 200 || !translated) {
-      throw new Error(data.responseDetails || "No translation");
-    }
-    // The service can return HTML entities such as &#39;
-    const clean = new DOMParser().parseFromString(translated, "text/html").documentElement.textContent;
-    this.cache.set(key, clean);
-    return clean;
-  }
-
-  showPopup(found, message) {
-    this.closePopup();
-    const popup = document.body.createDiv({ cls: "french-peek-popup" });
-    popup.createDiv({ cls: "french-peek-word", text: found.text });
-    popup.createDiv({ cls: "french-peek-result", text: message });
-    const left = Math.max(8, Math.min(found.rect.left, window.innerWidth - 300));
-    const below = found.rect.bottom + 8;
-    const top = below > window.innerHeight - 120 ? Math.max(8, found.rect.top - 120) : below;
-    popup.setCssStyles({ left: left + "px", top: top + "px" });
-    this.popup = popup;
-    this.shownText = found.text;
-  }
-
-  closePopup() {
-    if (this.popup) this.popup.remove();
-    this.popup = null;
-    this.shownText = "";
-  }
-}
-
-class FrenchPeekSettingTab extends PluginSettingTab {
-  constructor(app, plugin) {
-    super(app, plugin);
-    this.plugin = plugin;
-  }
-
-  display() {
-    const { containerEl } = this;
-    containerEl.empty();
-    const save = () => this.plugin.saveData(this.plugin.settings);
-
-    for (const [field, label] of [["source", "Translate from"], ["target", "Translate to"]]) {
-      new Setting(containerEl).setName(label).addDropdown((dropdown) =>
-        dropdown.addOptions(LANGUAGES).setValue(this.plugin.settings[field]).onChange(async (value) => {
-          this.plugin.settings[field] = value;
-          await save();
-        }));
-    }
-    new Setting(containerEl)
-      .setName("Show popup on selection")
-      .setDesc("If this is off, use the command to translate. Selected text goes to the MyMemory service.")
-      .addToggle((toggle) =>
-        toggle.setValue(this.plugin.settings.autoPopup).onChange(async (value) => {
-          this.plugin.settings.autoPopup = value;
-          await save();
-        }));
-  }
-}
-
+};
 module.exports = FrenchPeekPlugin;

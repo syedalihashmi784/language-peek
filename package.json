@@ -1,0 +1,14 @@
+{
+  "name": "french-peek",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Obsidian plugin that shows a translation of the selected text.",
+  "license": "MIT",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --format=cjs --platform=browser --external:obsidian --target=es2020 --outfile=main.js",
+    "dev": "npm run build -- --watch"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}

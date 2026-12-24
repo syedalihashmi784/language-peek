@@ -1,0 +1,56 @@
+"use strict";
+
+const EDGE = 8;
+const MAX_WIDTH = 300;
+const ROOM_BELOW = 120;
+
+/** The small box that shows the selected text and its translation. */
+class Popup {
+  constructor() {
+    this.element = null;
+    /** The text in the popup, so that the same selection is not translated two times. */
+    this.text = "";
+  }
+
+  get isOpen() {
+    return this.element !== null;
+  }
+
+  contains(node) {
+    return this.isOpen && this.element.contains(node);
+  }
+
+  /**
+   * @param {{text: string, rect: DOMRect}} selection
+   * @param {string} message Text for the result line.
+   */
+  open({ text, rect }, message) {
+    this.close();
+    const element = document.body.createDiv({ cls: "french-peek-popup" });
+    element.createDiv({ cls: "french-peek-word", text });
+    element.createDiv({ cls: "french-peek-result", text: message });
+    element.setCssStyles(positionFor(rect));
+    this.element = element;
+    this.text = text;
+  }
+
+  setResult(message) {
+    if (this.isOpen) this.element.querySelector(".french-peek-result").textContent = message;
+  }
+
+  close() {
+    this.element?.remove();
+    this.element = null;
+    this.text = "";
+  }
+}
+
+/** Puts the popup below the selection, or above it near the bottom of the window. */
+function positionFor(rect) {
+  const left = Math.max(EDGE, Math.min(rect.left, window.innerWidth - MAX_WIDTH));
+  const below = rect.bottom + EDGE;
+  const top = below > window.innerHeight - ROOM_BELOW ? Math.max(EDGE, rect.top - ROOM_BELOW) : below;
+  return { left: `${left}px`, top: `${top}px` };
+}
+
+module.exports = { Popup };
