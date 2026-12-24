@@ -1,0 +1,18 @@
+sequenceDiagram
+    actor You
+    participant Editor as Obsidian note
+    participant Plugin as Language Peek
+    participant Cache
+    participant API as MyMemory API
+    You->>Editor: Select text
+    Editor->>Plugin: selectionchange event
+    Plugin->>Plugin: Wait 600 ms, then check the text
+    Plugin->>Cache: Look up the text
+    alt The text is in the cache
+        Cache-->>Plugin: Translation
+    else The text is new
+        Plugin->>API: GET /get?q=text&langpair=fr|en
+        API-->>Plugin: JSON response
+        Plugin->>Cache: Save the translation
+    end
+    Plugin-->>You: Show the popup

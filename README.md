@@ -29,43 +29,15 @@ The menus have 105 languages. This is a part of the list:
 
 If the automatic popup is off, select the text, open the command palette and run **Translate selection**.
 
-```mermaid
-sequenceDiagram
-    actor You
-    participant Editor as Obsidian note
-    participant Plugin as Language Peek
-    participant Cache
-    participant API as MyMemory API
-    You->>Editor: Select text
-    Editor->>Plugin: selectionchange event
-    Plugin->>Plugin: Wait 600 ms, then check the text
-    Plugin->>Cache: Look up the text
-    alt The text is in the cache
-        Cache-->>Plugin: Translation
-    else The text is new
-        Plugin->>API: GET /get?q=text&langpair=fr|en
-        API-->>Plugin: JSON response
-        Plugin->>Cache: Save the translation
-    end
-    Plugin-->>You: Show the popup
-```
+<img src="docs/sequence.png" alt="Sequence diagram: from a text selection to the popup" width="700">
+
+Diagram source: [docs/sequence.mmd](docs/sequence.mmd)
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    subgraph Obsidian
-        E[main.js events] --> R[selection.js]
-        R --> E
-        E --> T[translator.js]
-        E --> P[popup.js]
-        E --> S
-        S[settings.js] --> D[(data.json)]
-        D --> E
-        T <--> C[(Cache in memory)]
-    end
-    T <-->|HTTPS| M[MyMemory API]
-```
+<img src="docs/architecture.png" alt="Architecture diagram: how the source files connect" width="700">
+
+Diagram source: [docs/architecture.mmd](docs/architecture.mmd)
 
 | File | Job |
 |---|---|
@@ -81,7 +53,7 @@ flowchart LR
 ```
 language-peek/
 ├── .github/workflows/ Automatic build and release
-├── docs/              Screenshots for this file
+├── docs/              Screenshots and diagrams for this file
 ├── src/               Source code. Edit these files.
 │   ├── main.js
 │   ├── selection.js
