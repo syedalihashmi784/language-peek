@@ -104,16 +104,16 @@ var require_popup = __commonJS({
        */
       open({ text, rect }, message) {
         this.close();
-        const element = document.body.createDiv({ cls: "french-peek-popup" });
-        element.createDiv({ cls: "french-peek-word", text });
-        element.createDiv({ cls: "french-peek-result", text: message });
+        const element = document.body.createDiv({ cls: "language-peek-popup" });
+        element.createDiv({ cls: "language-peek-word", text });
+        element.createDiv({ cls: "language-peek-result", text: message });
         element.setCssStyles(positionFor(rect));
         this.element = element;
         this.text = text;
       }
       /** Replaces "Translating..." with the answer. Does nothing if the popup is closed. */
       setResult(message) {
-        if (this.isOpen) this.element.querySelector(".french-peek-result").textContent = message;
+        if (this.isOpen) this.element.querySelector(".language-peek-result").textContent = message;
       }
       /** Removes the popup. It is safe to call when no popup is open. */
       close() {
@@ -175,7 +175,7 @@ var { readSelection } = require_selection();
 var { Translator } = require_translator();
 var { Popup } = require_popup();
 var { SettingsTab } = require_settings();
-var FrenchPeekPlugin = class extends Plugin {
+var LanguagePeekPlugin = class extends Plugin {
   /** Obsidian calls this when you turn on the plugin. */
   async onload() {
     this.settings = { ...DEFAULT_SETTINGS, ...await this.loadData() };
@@ -233,10 +233,10 @@ var FrenchPeekPlugin = class extends Plugin {
     try {
       message = await this.translator.translate(selection.text, this.settings.source, this.settings.target);
     } catch (error) {
-      console.error("French Peek:", error);
+      console.error("Language Peek:", error);
       message = "Could not translate. Check your connection or try again later.";
     }
     if (request === this.latestRequest) this.popup.setResult(message);
   }
 };
-module.exports = FrenchPeekPlugin;
+module.exports = LanguagePeekPlugin;

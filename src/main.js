@@ -9,7 +9,7 @@ const { Translator } = require("./translator");
 const { Popup } = require("./popup");
 const { SettingsTab } = require("./settings");
 
-class FrenchPeekPlugin extends Plugin {
+class LanguagePeekPlugin extends Plugin {
   /** Obsidian calls this when you turn on the plugin. */
   async onload() {
     this.settings = { ...DEFAULT_SETTINGS, ...(await this.loadData()) };
@@ -75,11 +75,11 @@ class FrenchPeekPlugin extends Plugin {
     try {
       message = await this.translator.translate(selection.text, this.settings.source, this.settings.target);
     } catch (error) {
-      console.error("French Peek:", error);
+      console.error("Language Peek:", error);
       message = "Could not translate. Check your connection or try again later.";
     }
     if (request === this.latestRequest) this.popup.setResult(message);
   }
 }
 
-module.exports = FrenchPeekPlugin;
+module.exports = LanguagePeekPlugin;

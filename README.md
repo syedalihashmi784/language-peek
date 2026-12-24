@@ -1,6 +1,6 @@
-# French Peek
+# Language Peek
 
-French Peek is an Obsidian plugin. Select a French word or sentence in a note, and a small popup shows the translation.
+Language Peek is an Obsidian plugin. Select a word or sentence in a note, and a small popup shows the translation.
 
 ## Features
 - Automatic popup when you select text, on desktop and mobile.
@@ -12,7 +12,7 @@ French Peek is an Obsidian plugin. Select a French word or sentence in a note, a
 
 Select the language to translate from and the language to translate to. You can also turn off the automatic popup.
 
-<img src="docs/settings.png" alt="French Peek settings with menus for the source and target languages" width="450">
+<img src="docs/settings.png" alt="Language Peek settings with menus for the source and target languages" width="450">
 
 The menus have 105 languages. This is a part of the list:
 
@@ -26,7 +26,7 @@ The menus have 105 languages. This is a part of the list:
 sequenceDiagram
     actor You
     participant Editor as Obsidian note
-    participant Plugin as French Peek
+    participant Plugin as Language Peek
     participant Cache
     participant API as MyMemory API
     You->>Editor: Select text
@@ -72,7 +72,7 @@ flowchart LR
 ## Folder structure
 
 ```
-french-peek/
+language-peek/
 ├── docs/              Screenshots for this file
 ├── src/               Source code. Edit these files.
 │   ├── main.js
@@ -103,11 +103,11 @@ french-peek/
 1. Download `main.js`, `manifest.json` and `styles.css` from this repository.
 2. In Obsidian, open **Settings > Community plugins**. If community plugins are off, turn them on.
 3. Select the folder icon next to **Installed plugins**. The `plugins` folder opens.
-4. Make a folder with the name `french-peek`.
+4. Make a folder with the name `language-peek`.
 5. Put the three files in that folder.
 6. Quit Obsidian, then open it again.
-7. In **Settings > Community plugins**, enable **French Peek**.
-8. Open a note and select a French word. The popup shows the translation.
+7. In **Settings > Community plugins**, enable **Language Peek**.
+8. Open a note and select a French word, or a word in the language that you set. The popup shows the translation.
 
 ## Network use and privacy
 The plugin sends the selected text to the MyMemory translation service (`api.mymemory.translated.net`). The service has a daily usage limit. It accepts a maximum of 500 bytes for each request. Do not select private text. To stop the automatic requests, turn off **Show popup on selection**.

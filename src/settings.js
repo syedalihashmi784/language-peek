@@ -3,7 +3,7 @@
 const { PluginSettingTab, Setting } = require("obsidian");
 const { LANGUAGES } = require("./constants");
 
-/** The French Peek page in the Obsidian settings. */
+/** The Language Peek page in the Obsidian settings. */
 class SettingsTab extends PluginSettingTab {
   constructor(app, plugin) {
     super(app, plugin);
