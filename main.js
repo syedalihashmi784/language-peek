@@ -9,7 +9,11 @@ var require_constants = __commonJS({
   "src/constants.js"(exports2, module2) {
     "use strict";
     var DEFAULT_SETTINGS2 = { source: "fr", target: "en", autoPopup: true };
-    var LANGUAGES = { fr: "French", en: "English", es: "Spanish", de: "German", it: "Italian", ur: "Urdu" };
+    var LANGUAGE_CODES = "af am ar az be bg bn bs ca cs cy da de el en eo es et eu fa fi fr ga gd gl gu ha haw he hi hr ht hu hy id ig is it ja jv ka kk km kn ko ku ky la lb lo lt lv mg mi mk ml mn mr ms mt my ne nl no ny or pa pl ps pt ro ru rw sd si sk sl sm sn so sq sr st su sv sw ta te tg th tk tl tr tt ug uk ur uz vi xh yi yo zh-CN zh-TW zu".split(" ");
+    var languageNames = new Intl.DisplayNames(["en"], { type: "language" });
+    var LANGUAGES = Object.fromEntries(
+      LANGUAGE_CODES.map((code) => [code, languageNames.of(code)]).sort((a, b) => a[1].localeCompare(b[1]))
+    );
     var MAX_BYTES2 = 500;
     var SELECTION_DELAY_MS2 = 600;
     module2.exports = { DEFAULT_SETTINGS: DEFAULT_SETTINGS2, LANGUAGES, MAX_BYTES: MAX_BYTES2, SELECTION_DELAY_MS: SELECTION_DELAY_MS2 };

@@ -1,7 +1,7 @@
 {
   "id": "french-peek",
   "name": "French Peek",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "minAppVersion": "1.4.0",
   "description": "Select a French word or sentence to see its translation in a small popup.",
   "author": "syedalihashmi784",

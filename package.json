@@ -1,6 +1,6 @@
 {
   "name": "french-peek",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Obsidian plugin that shows a translation of the selected text.",
   "license": "MIT",

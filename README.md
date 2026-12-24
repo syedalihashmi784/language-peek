@@ -5,7 +5,7 @@ French Peek is an Obsidian plugin. Select a French word or sentence in a note, a
 ## Features
 - Automatic popup when you select text, on desktop and mobile.
 - Command **Translate selection**, if you do not want the automatic popup.
-- French to English by default. You can also select Spanish, German, Italian or Urdu.
+- French to English by default. You can select more than 100 other languages in the settings. The quality of the translation is different for each language.
 - No account and no API key.
 
 ## How it works
