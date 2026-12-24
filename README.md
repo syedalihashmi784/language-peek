@@ -14,6 +14,10 @@ Select the language to translate from and the language to translate to. You can 
 
 ![French Peek settings with menus for the source and target languages](docs/settings.png)
 
+The menus have 105 languages. This is a part of the list:
+
+<img src="docs/languages.png" alt="Open language menu with French selected" width="160">
+
 ## How it works
 
 ![A French sentence is selected in a note, and a popup shows the English translation](docs/popup.png)
