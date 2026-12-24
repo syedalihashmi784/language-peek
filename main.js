@@ -90,9 +90,11 @@ var require_popup = __commonJS({
         this.element = null;
         this.text = "";
       }
+      /** True while the popup is on screen. */
       get isOpen() {
         return this.element !== null;
       }
+      /** True if the node is inside the popup, so that a click there does not close it. */
       contains(node) {
         return this.isOpen && this.element.contains(node);
       }
@@ -109,9 +111,11 @@ var require_popup = __commonJS({
         this.element = element;
         this.text = text;
       }
+      /** Replaces "Translating..." with the answer. Does nothing if the popup is closed. */
       setResult(message) {
         if (this.isOpen) this.element.querySelector(".french-peek-result").textContent = message;
       }
+      /** Removes the popup. It is safe to call when no popup is open. */
       close() {
         this.element?.remove();
         this.element = null;
@@ -139,15 +143,22 @@ var require_settings = __commonJS({
         super(app, plugin);
         this.plugin = plugin;
       }
+      /** Obsidian calls this each time you open the page, so it starts from empty. */
       display() {
         this.containerEl.empty();
         this.addLanguage("source", "Translate from");
         this.addLanguage("target", "Translate to");
         new Setting(this.containerEl).setName("Show popup on selection").setDesc("If this is off, use the command to translate. Selected text goes to the MyMemory service.").addToggle((toggle) => toggle.setValue(this.plugin.settings.autoPopup).onChange((value) => this.save("autoPopup", value)));
       }
+      /**
+       * Adds one language dropdown.
+       * @param {"source"|"target"} field Setting that the dropdown changes.
+       * @param {string} label Name shown next to the dropdown.
+       */
       addLanguage(field, label) {
         new Setting(this.containerEl).setName(label).addDropdown((dropdown) => dropdown.addOptions(LANGUAGES).setValue(this.plugin.settings[field]).onChange((value) => this.save(field, value)));
       }
+      /** Changes one setting and writes all settings to data.json. */
       async save(field, value) {
         this.plugin.settings[field] = value;
         await this.plugin.saveData(this.plugin.settings);
@@ -165,6 +176,7 @@ var { Translator } = require_translator();
 var { Popup } = require_popup();
 var { SettingsTab } = require_settings();
 var FrenchPeekPlugin = class extends Plugin {
+  /** Obsidian calls this when you turn on the plugin. */
   async onload() {
     this.settings = { ...DEFAULT_SETTINGS, ...await this.loadData() };
     this.translator = new Translator();
@@ -180,6 +192,7 @@ var FrenchPeekPlugin = class extends Plugin {
     });
     this.addSettingTab(new SettingsTab(this.app, this));
   }
+  /** Obsidian removes the events. The timer and the popup need their own cleanup. */
   onunload() {
     window.clearTimeout(this.timer);
     this.popup.close();

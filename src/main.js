@@ -10,6 +10,7 @@ const { Popup } = require("./popup");
 const { SettingsTab } = require("./settings");
 
 class FrenchPeekPlugin extends Plugin {
+  /** Obsidian calls this when you turn on the plugin. */
   async onload() {
     this.settings = { ...DEFAULT_SETTINGS, ...(await this.loadData()) };
     this.translator = new Translator();
@@ -27,6 +28,7 @@ class FrenchPeekPlugin extends Plugin {
     this.addSettingTab(new SettingsTab(this.app, this));
   }
 
+  /** Obsidian removes the events. The timer and the popup need their own cleanup. */
   onunload() {
     window.clearTimeout(this.timer);
     this.popup.close();

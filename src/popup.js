@@ -1,7 +1,10 @@
 "use strict";
 
+/** Space in pixels between the popup and the selection or the window edge. */
 const EDGE = 8;
+/** Horizontal space that the popup needs. It is a little more than max-width in styles.css. */
 const MAX_WIDTH = 300;
+/** Approximate height of the popup. With less room below the selection, it goes above. */
 const ROOM_BELOW = 120;
 
 /** The small box that shows the selected text and its translation. */
@@ -12,10 +15,12 @@ class Popup {
     this.text = "";
   }
 
+  /** True while the popup is on screen. */
   get isOpen() {
     return this.element !== null;
   }
 
+  /** True if the node is inside the popup, so that a click there does not close it. */
   contains(node) {
     return this.isOpen && this.element.contains(node);
   }
@@ -34,10 +39,12 @@ class Popup {
     this.text = text;
   }
 
+  /** Replaces "Translating..." with the answer. Does nothing if the popup is closed. */
   setResult(message) {
     if (this.isOpen) this.element.querySelector(".french-peek-result").textContent = message;
   }
 
+  /** Removes the popup. It is safe to call when no popup is open. */
   close() {
     this.element?.remove();
     this.element = null;
