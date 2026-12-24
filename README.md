@@ -12,7 +12,7 @@ French Peek is an Obsidian plugin. Select a French word or sentence in a note, a
 
 Select the language to translate from and the language to translate to. You can also turn off the automatic popup.
 
-![French Peek settings with menus for the source and target languages](docs/settings.png)
+<img src="docs/settings.png" alt="French Peek settings with menus for the source and target languages" width="450">
 
 The menus have 105 languages. This is a part of the list:
 
@@ -20,7 +20,7 @@ The menus have 105 languages. This is a part of the list:
 
 ## How it works
 
-![A French sentence is selected in a note, and a popup shows the English translation](docs/popup.png)
+<img src="docs/popup.png" alt="A French sentence is selected in a note, and a popup shows the English translation" width="500">
 
 ```mermaid
 sequenceDiagram
