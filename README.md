@@ -117,7 +117,7 @@ language-peek/
 8. Open a note and select a French word, or a word in the language that you set. The popup shows the translation.
 
 ## Network use and privacy
-The plugin sends the selected text to the MyMemory translation service (`api.mymemory.translated.net`). The plugin does not send an email address or a key. Thus the free limit is 5,000 characters a day, and the service counts it for each IP address. It accepts a maximum of 500 bytes for each request. Do not select private text. To stop the automatic requests, turn off **Show popup on selection**.
+The plugin sends the selected text to the MyMemory translation service (`api.mymemory.translated.net`). The plugin does not send an email address or a key. Thus the free limit is 5,000 characters a day, and the service counts it for each IP address. For details, see the [MyMemory usage limits](https://mymemory.translated.net/doc/usagelimits.php). It accepts a maximum of 500 bytes for each request. Do not select private text. To stop the automatic requests, turn off **Show popup on selection**.
 
 ## Plans
 The plugin uses the free MyMemory service for now. We plan to add more translation services in the future.
