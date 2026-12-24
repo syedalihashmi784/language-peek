@@ -1,6 +1,6 @@
 {
   "name": "language-peek",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "description": "Obsidian plugin that shows a translation of the selected text.",
   "license": "MIT",

@@ -80,6 +80,7 @@ flowchart LR
 
 ```
 language-peek/
+├── .github/workflows/ Automatic build and release
 ├── docs/              Screenshots for this file
 ├── src/               Source code. Edit these files.
 │   ├── main.js
