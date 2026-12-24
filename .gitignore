@@ -1,0 +1,14 @@
+# macOS
+.DS_Store
+
+# Plugin settings that Obsidian writes on your computer
+data.json
+
+# Editor and tool files
+.vscode/
+.idea/
+node_modules/
+*.log
+
+# Archives
+*.zip

@@ -57,6 +57,7 @@ flowchart LR
 
 ```
 french-peek/
+├── .gitignore     Files that Git does not track
 ├── main.js        Plugin code (plain JavaScript, no build step)
 ├── manifest.json  Plugin name, version and minimum Obsidian version
 ├── styles.css     Popup style, with the colors of your theme
